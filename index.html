@@ -4,7 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#10131d">
-    <title>GSLabX | Creator marketplace</title>
+    <title>GSLabX | Virtual host discovery</title>
+    <link rel="icon" href="data:,">
     <style>
       :root { color-scheme: dark; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #10131d; color: #f3f2f8; }
       * { box-sizing: border-box; }
@@ -37,6 +38,28 @@
       .section-head { display: flex; align-items: end; justify-content: space-between; gap: 14px; margin: 26px 0 14px; }
       .section-head p { color: #9c9bae; font-size: .82rem; margin: 5px 0 0; }
       .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+      .host-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 20px 0 30px; }
+      .host-card { overflow: hidden; border: 1px solid #343449; border-radius: 15px; background: #1a1b29; }
+      .host-cover { min-height: 165px; position: relative; display: grid; place-items: center; overflow: hidden; background: linear-gradient(135deg, #574575, #bd8297); }
+      .host-cover.lavender { background: linear-gradient(135deg, #615c9a, #c59bb0); }
+      .host-cover.blue { background: linear-gradient(135deg, #335d78, #8b9ac4); }
+      .host-cover::before { content: ""; position: absolute; width: 180px; height: 180px; right: -60px; top: -110px; border-radius: 50%; background: rgb(255 255 255 / 16%); }
+      .host-avatar { position: relative; z-index: 1; width: 72px; height: 72px; display: grid; place-items: center; border: 2px solid rgb(255 255 255 / 65%); border-radius: 50%; background: rgb(23 20 34 / 28%); color: white; font-size: 1.4rem; font-weight: 750; }
+      .ai-badge { position: absolute; z-index: 1; top: 12px; left: 12px; border: 1px solid rgb(255 255 255 / 45%); border-radius: 6px; background: #171321; color: #eadbff; padding: 5px 8px; font-size: .68rem; font-weight: 800; letter-spacing: .06em; }
+      .host-body { padding: 15px; }
+      .host-body h3 { margin: 0 0 6px; font-size: 1rem; }
+      .host-body p { min-height: 2.5em; margin: 0 0 12px; color: #aaa9bb; font-size: .82rem; line-height: 1.5; }
+      .host-button { width: 100%; }
+      .preview-dialog { width: min(460px, calc(100% - 28px)); max-height: 85vh; overflow-y: auto; border: 1px solid #454056; border-radius: 16px; background: #1b1b2a; color: #f3f2f8; padding: 22px; box-shadow: 0 28px 90px rgb(0 0 0 / 48%); }
+      .preview-dialog::backdrop { background: rgb(6 7 12 / 78%); }
+      .preview-dialog h2 { margin: 0 0 9px; font-size: 1.25rem; }
+      .preview-dialog p { color: #b8b6c7; line-height: 1.55; font-size: .86rem; }
+      .preview-screen { min-height: 190px; margin: 14px 0; border: 1px solid #51476a; border-radius: 12px; display: grid; place-items: center; text-align: center; padding: 18px; background: radial-gradient(circle at 50% 20%, #55466f, #191927 70%); }
+      .preview-screen strong { display: block; color: #eadbff; margin-bottom: 6px; }
+      .gift-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+      .gift-button { border: 1px solid #51476a; border-radius: 999px; background: #282237; color: #eadbff; padding: 9px 12px; font-size: .82rem; }
+      .dialog-footer { display: flex; justify-content: end; margin-top: 16px; }
+      .gift-status { min-height: 1.3em; margin-bottom: 0; color: #d8c8ff !important; }
       .empty { color: #9c9bae; padding: 18px; border: 1px dashed #414154; border-radius: 12px; line-height: 1.5; }
       .creator { padding: 17px; border: 1px solid #343449; border-radius: 13px; background: #1a1b29; }
       .creator h3 { margin: 0 0 8px; font-size: 1.05rem; }
@@ -49,7 +72,7 @@
       .booking time { color: #8f8ea2; font-size: .75rem; }
       .footer { margin-top: 30px; color: #77768a; text-align: center; font-size: .76rem; line-height: 1.6; }
       [hidden] { display: none !important; }
-      @media (max-width: 760px) { .auth-grid, .grid { grid-template-columns: 1fr; } main { padding-top: 26px; } .panel { padding: 16px; } }
+      @media (max-width: 760px) { .auth-grid, .grid, .host-grid { grid-template-columns: 1fr; } main { padding-top: 26px; } .panel { padding: 16px; } }
     </style>
     <script>
       // Supabase's anon key is public by design; row-level security protects the database.
@@ -61,12 +84,30 @@
     </script>
   </head>
   <body>
-    <header class="topbar"><div class="brand"><span class="mark" aria-hidden="true">G</span> GSLabX</div><span class="tag">Adults only · accounts & booking requests</span></header>
+    <header class="topbar"><div class="brand"><span class="mark" aria-hidden="true">G</span> GSLabX</div><span class="tag">18+ concept · AI host demo</span></header>
     <main>
-      <p class="eyebrow">Creator marketplace</p>
-      <h1>Meet creators. Request a session.</h1>
-      <p class="subtitle">Create an account to browse approved creator profiles and send a private-session request. Requests are not bookings until the creator confirms them.</p>
-      <aside class="notice"><strong>Adult safety:</strong> this site is for adults only. A real age-verification provider is not connected yet, so creator browsing and booking are locked until an authorized administrator marks an account verified. This page does not process payments or stream video.</aside>
+      <p class="eyebrow">Live discovery · Prototype</p>
+      <h1>Meet your next virtual host.</h1>
+      <p class="subtitle">Explore a sample live-discovery layout inspired by the screenshot you shared.</p>
+      <aside class="notice"><strong>Demo disclosure:</strong> every host below is a fictional AI character. These are static previews—not real people or live streams. Gift buttons only preview an effect; they do not send tips, charge money, or transfer value.</aside>
+
+      <section aria-labelledby="hosts-title">
+        <div class="section-head"><div><h2 id="hosts-title">Virtual hosts</h2><p>Fictional profiles · AI-labeled on every card</p></div></div>
+        <div class="host-grid">
+          <article class="host-card">
+            <div class="host-cover"><span class="ai-badge">AI HOST · DEMO</span><span class="host-avatar" aria-hidden="true">M</span></div>
+            <div class="host-body"><h3>Mira</h3><p>Music picks and cozy conversation. Fictional virtual character.</p><button class="btn primary host-button" type="button" data-host="Mira">Open room preview</button></div>
+          </article>
+          <article class="host-card">
+            <div class="host-cover lavender"><span class="ai-badge">AI HOST · DEMO</span><span class="host-avatar" aria-hidden="true">N</span></div>
+            <div class="host-body"><h3>Nia</h3><p>Travel stories and playful quizzes. Fictional virtual character.</p><button class="btn primary host-button" type="button" data-host="Nia">Open room preview</button></div>
+          </article>
+          <article class="host-card">
+            <div class="host-cover blue"><span class="ai-badge">AI HOST · DEMO</span><span class="host-avatar" aria-hidden="true">S</span></div>
+            <div class="host-body"><h3>Sol</h3><p>Art, playlists, and a relaxed chat. Fictional virtual character.</p><button class="btn primary host-button" type="button" data-host="Sol">Open room preview</button></div>
+          </article>
+        </div>
+      </section>
 
       <section class="panel auth-panel" aria-labelledby="account-title">
         <div class="account-line"><h2 id="account-title">Your account</h2><button class="btn" id="sign-out" type="button" hidden>Sign out</button></div>
@@ -94,6 +135,21 @@
       </section>
       <p class="footer">Prototype foundation only. Real launch still requires verified-adult onboarding, creator consent and moderation, secure video, compliant payments/payouts, and jurisdiction-specific legal review.</p>
     </main>
+    <dialog class="preview-dialog" id="preview-dialog" aria-labelledby="preview-title">
+      <span class="ai-badge">AI HOST · FICTIONAL</span>
+      <h2 id="preview-title">Room preview</h2>
+      <p>This character is AI, not a human streamer. This is a static mockup; no live video or paid interaction is running.</p>
+      <div class="preview-screen"><div><strong id="preview-host-name">Virtual host</strong>Live video preview is not connected.</div></div>
+      <h3>Preview a gift effect</h3>
+      <p>These controls are free visual demos. No purchase, tip, or payout occurs.</p>
+      <div class="gift-actions" aria-label="Demo gift effects">
+        <button class="gift-button" type="button" data-gift="Heart">♡ Heart</button>
+        <button class="gift-button" type="button" data-gift="Star">✦ Star</button>
+        <button class="gift-button" type="button" data-gift="Rose">❀ Rose</button>
+      </div>
+      <p class="gift-status" id="gift-status" role="status" aria-live="polite"></p>
+      <div class="dialog-footer"><button class="btn" id="close-preview" type="button">Close preview</button></div>
+    </dialog>
     <script type="module" src="./app.js"></script>
   </body>
 </html>

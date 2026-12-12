@@ -1,4 +1,10 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+let createClient;
+let supabaseImportError = null;
+try {
+  ({ createClient } = await import("https://esm.sh/@supabase/supabase-js@2"));
+} catch (error) {
+  supabaseImportError = error;
+}
 
 const config = window.GSLABX_SUPABASE;
 const status = document.querySelector("#connection-status");
@@ -16,6 +22,27 @@ const creatorEmpty = document.querySelector("#creator-empty");
 const inboxSection = document.querySelector("#inbox-section");
 const inbox = document.querySelector("#inbox");
 const refreshInboxButton = document.querySelector("#refresh-inbox");
+const previewDialog = document.querySelector("#preview-dialog");
+const previewHostName = document.querySelector("#preview-host-name");
+const giftStatus = document.querySelector("#gift-status");
+
+document.querySelectorAll("[data-host]").forEach((button) => {
+  button.addEventListener("click", () => {
+    previewHostName.textContent = `${button.dataset.host} · AI host`;
+    giftStatus.textContent = "";
+    previewDialog.showModal();
+  });
+});
+
+document.querySelectorAll("[data-gift]").forEach((button) => {
+  button.addEventListener("click", () => {
+    giftStatus.textContent = `${button.dataset.gift} effect preview only—no gift was sent and no money was charged.`;
+  });
+});
+
+document.querySelector("#close-preview").addEventListener("click", () => {
+  previewDialog.close();
+});
 
 let supabase = null;
 let currentUser = null;
@@ -137,7 +164,11 @@ async function loadCreatorRequests() {
   }
 }
 
-if (!config?.url || !config?.anonKey) {
+if (supabaseImportError) {
+  console.error(supabaseImportError);
+  authForm.querySelectorAll("input, button").forEach((control) => { control.disabled = true; });
+  status.textContent = "Could not load the account service. Check your connection and reload; the AI room previews remain available.";
+} else if (!config?.url || !config?.anonKey) {
   authForm.querySelectorAll("input, button").forEach((control) => { control.disabled = true; });
   status.textContent = "Setup needed: add your Supabase project URL and anon/publishable key in index.html. Follow the README; never use the service-role key here.";
 } else {
