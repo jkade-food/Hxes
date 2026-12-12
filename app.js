@@ -1,241 +1,137 @@
-let createClient;
-let supabaseImportError = null;
-try {
-  ({ createClient } = await import("https://esm.sh/@supabase/supabase-js@2"));
-} catch (error) {
-  supabaseImportError = error;
+const categoryButtons = [...document.querySelectorAll("#categories [data-category]")];
+const storyCards = [...document.querySelectorAll(".show-card")];
+const featured = document.querySelector("#featured");
+const searchButton = document.querySelector("#search-button");
+const searchPanel = document.querySelector("#search-panel");
+const searchInput = document.querySelector("#search-input");
+const catalogTitle = document.querySelector("#catalog-title");
+const catalogCaption = document.querySelector("#catalog-caption");
+const emptyState = document.querySelector("#empty-state");
+const playerDialog = document.querySelector("#player-dialog");
+const infoDialog = document.querySelector("#info-dialog");
+const playerTitle = document.querySelector("#player-title");
+
+let activeCategory = "all";
+let showingSavedOnly = false;
+const savedStories = new Set();
+
+function renderCatalog() {
+  const query = searchInput.value.trim().toLocaleLowerCase();
+  let visibleCount = 0;
+
+  for (const card of storyCards) {
+    const matchesCategory = activeCategory === "all" || card.dataset.category === activeCategory;
+    const matchesQuery = !query || card.dataset.title.toLocaleLowerCase().includes(query);
+    const matchesSaved = !showingSavedOnly || savedStories.has(card.dataset.id);
+    card.hidden = !(matchesCategory && matchesQuery && matchesSaved);
+    if (!card.hidden) visibleCount += 1;
+  }
+
+  const featuredMatchesCategory = activeCategory === "all" || featured.dataset.category === activeCategory;
+  const featuredMatchesQuery = !query || "the last train to solaris fantasy adventure".includes(query);
+  featured.hidden = showingSavedOnly
+    ? !savedStories.has("solaris")
+    : !featuredMatchesCategory || !featuredMatchesQuery;
+  emptyState.hidden = visibleCount > 0 || !featured.hidden;
+  catalogTitle.textContent = showingSavedOnly ? "My List" : query ? "Search results" : "Stories picked for you";
+  catalogCaption.textContent = showingSavedOnly
+    ? "Stories saved in this browser"
+    : "Original fictional titles · browse by category";
 }
 
-const config = window.GSLABX_SUPABASE;
-const status = document.querySelector("#connection-status");
-const authStatus = document.querySelector("#auth-status");
-const authForm = document.querySelector("#auth-form");
-const displayName = document.querySelector("#display-name");
-const emailInput = document.querySelector("#email");
-const passwordInput = document.querySelector("#password");
-const signOutButton = document.querySelector("#sign-out");
-const createAccountButton = document.querySelector("#create-account");
-const signInButton = document.querySelector("#sign-in");
-const marketplace = document.querySelector("#marketplace");
-const creatorList = document.querySelector("#creator-list");
-const creatorEmpty = document.querySelector("#creator-empty");
-const inboxSection = document.querySelector("#inbox-section");
-const inbox = document.querySelector("#inbox");
-const refreshInboxButton = document.querySelector("#refresh-inbox");
-const previewDialog = document.querySelector("#preview-dialog");
-const previewHostName = document.querySelector("#preview-host-name");
-const giftStatus = document.querySelector("#gift-status");
-
-document.querySelectorAll("[data-host]").forEach((button) => {
+for (const button of document.querySelectorAll("[data-watch]")) {
   button.addEventListener("click", () => {
-    previewHostName.textContent = `${button.dataset.host} · AI host`;
-    giftStatus.textContent = "";
-    previewDialog.showModal();
-  });
-});
+    const id = button.dataset.watch;
+    const isSaved = savedStories.has(id);
+    if (isSaved) savedStories.delete(id);
+    else savedStories.add(id);
 
-document.querySelectorAll("[data-gift]").forEach((button) => {
-  button.addEventListener("click", () => {
-    giftStatus.textContent = `${button.dataset.gift} effect preview only—no gift was sent and no money was charged.`;
-  });
-});
-
-document.querySelector("#close-preview").addEventListener("click", () => {
-  previewDialog.close();
-});
-
-let supabase = null;
-let currentUser = null;
-let ageVerified = false;
-
-function showError(target, error, fallback) {
-  console.error(error);
-  target.textContent = error?.message ?? fallback;
-}
-
-function setAccountState(user, verified = false) {
-  currentUser = user;
-  ageVerified = verified;
-  signOutButton.hidden = !user;
-  displayName.closest("label").hidden = Boolean(user);
-  createAccountButton.hidden = Boolean(user);
-  signInButton.hidden = Boolean(user);
-  if (!user) {
-    marketplace.hidden = true;
-    inboxSection.hidden = true;
-    return;
-  }
-  if (!verified) {
-    marketplace.hidden = true;
-    inboxSection.hidden = true;
-    status.textContent = `Signed in as ${user.email}. Adult identity verification is required before browsing or booking.`;
-    return;
-  }
-  marketplace.hidden = false;
-  status.textContent = `Signed in as ${user.email}. Your account is verified for this service.`;
-}
-
-async function loadProfile(user) {
-  const { data, error } = await supabase
-    .from("profiles")
-    .select("id, display_name, is_adult_verified")
-    .eq("id", user.id)
-    .single();
-  if (error) throw error;
-  setAccountState(user, data.is_adult_verified);
-  if (data.is_adult_verified) {
-    await Promise.all([loadCreators(), loadCreatorRequests()]);
-  }
-}
-
-function element(tag, className, text) {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text !== undefined) node.textContent = text;
-  return node;
-}
-
-async function loadCreators() {
-  const { data, error } = await supabase
-    .from("creator_profiles")
-    .select("id, display_name, bio, rate_coins")
-    .eq("is_listed", true)
-    .order("created_at", { ascending: false });
-  if (error) throw error;
-
-  creatorList.replaceChildren();
-  creatorEmpty.hidden = data.length > 0;
-  for (const creator of data) {
-    const card = element("article", "creator");
-    card.append(element("h3", "", creator.display_name));
-    card.append(element("p", "", creator.bio));
-    card.append(element("div", "price", `${creator.rate_coins} demo rate coins · per 10 minutes`));
-
-    const form = element("form", "booking-form");
-    const label = element("label", "", "Booking request message (do not include contact details)");
-    const message = element("textarea");
-    message.maxLength = 500;
-    message.required = true;
-    message.placeholder = "Introduce yourself and suggest a time...";
-    const submit = element("button", "btn primary", "Send booking request");
-    submit.type = "submit";
-    label.append(message);
-    form.append(label, submit);
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      submit.disabled = true;
-      try {
-        const { error: insertError } = await supabase.from("bookings").insert({
-          customer_id: currentUser.id,
-          creator_id: creator.id,
-          message: message.value.trim()
-        });
-        if (insertError) throw insertError;
-        form.replaceWith(element("p", "status", "Request sent. The creator must confirm it; this does not charge you or reserve a time."));
-      } catch (error) {
-        showError(authStatus, error, "Could not send booking request.");
-        submit.disabled = false;
-      }
-    });
-    card.append(form);
-    creatorList.append(card);
-  }
-}
-
-async function loadCreatorRequests() {
-  if (!currentUser || !ageVerified) return;
-  const { data, error } = await supabase
-    .from("bookings")
-    .select("id, message, requested_at, creator_profiles!inner(display_name, owner_id)")
-    .eq("creator_profiles.owner_id", currentUser.id)
-    .order("requested_at", { ascending: false });
-  if (error) throw error;
-
-  inbox.replaceChildren();
-  inboxSection.hidden = data.length === 0;
-  for (const booking of data) {
-    const item = element("article", "booking");
-    item.append(element("strong", "", `For ${booking.creator_profiles.display_name}`));
-    item.append(element("p", "", booking.message));
-    const time = element("time", "", new Date(booking.requested_at).toLocaleString());
-    time.dateTime = booking.requested_at;
-    item.append(time);
-    inbox.append(item);
-  }
-}
-
-if (supabaseImportError) {
-  console.error(supabaseImportError);
-  authForm.querySelectorAll("input, button").forEach((control) => { control.disabled = true; });
-  status.textContent = "Could not load the account service. Check your connection and reload; the AI room previews remain available.";
-} else if (!config?.url || !config?.anonKey) {
-  authForm.querySelectorAll("input, button").forEach((control) => { control.disabled = true; });
-  status.textContent = "Setup needed: add your Supabase project URL and anon/publishable key in index.html. Follow the README; never use the service-role key here.";
-} else {
-  supabase = createClient(config.url, config.anonKey);
-  const { data: { session }, error } = await supabase.auth.getSession();
-  if (error) showError(status, error, "Could not check sign-in status.");
-  else if (session) {
-    try { await loadProfile(session.user); }
-    catch (profileError) { showError(status, profileError, "Could not load your account profile."); }
-  } else {
-    status.textContent = "Connected. Create an account or sign in. Creator browsing and bookings require completed adult verification.";
-  }
-
-  supabase.auth.onAuthStateChange((_event, sessionState) => {
-    if (!sessionState) {
-      setAccountState(null);
-      status.textContent = "Signed out.";
-      return;
+    for (const matchingButton of document.querySelectorAll(`[data-watch="${id}"]`)) {
+      matchingButton.setAttribute("aria-pressed", String(!isSaved));
+      matchingButton.textContent = !isSaved ? "✓" : "＋";
     }
-    queueMicrotask(async () => {
-      try { await loadProfile(sessionState.user); }
-      catch (profileError) { showError(status, profileError, "Could not load your account profile."); }
-    });
-  });
 
-  createAccountButton.addEventListener("click", async () => {
-    authStatus.textContent = "";
-    const name = displayName.value.trim();
-    if (!name) { authStatus.textContent = "Enter a display name."; return; }
-    createAccountButton.disabled = true;
-    try {
-      const { data, error: signUpError } = await supabase.auth.signUp({
-        email: emailInput.value.trim(),
-        password: passwordInput.value,
-        options: { data: { display_name: name }, emailRedirectTo: window.location.href }
-      });
-      if (signUpError) throw signUpError;
-      authStatus.textContent = data.session
-        ? "Account created. Check your email and complete adult verification before using marketplace features."
-        : "Account created. Check your email to confirm the address, then sign in. Adult verification is still required.";
-    } catch (error) {
-      showError(authStatus, error, "Could not create account.");
-    } finally { createAccountButton.disabled = false; }
-  });
-
-  authForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    authStatus.textContent = "";
-    signInButton.disabled = true;
-    try {
-      const { error: signInError } = await supabase.auth.signInWithPassword({
-        email: emailInput.value.trim(),
-        password: passwordInput.value
-      });
-      if (signInError) throw signInError;
-    } catch (error) {
-      showError(authStatus, error, "Could not sign in.");
-    } finally { signInButton.disabled = false; }
-  });
-
-  signOutButton.addEventListener("click", async () => {
-    const { error: signOutError } = await supabase.auth.signOut();
-    if (signOutError) showError(authStatus, signOutError, "Could not sign out.");
-  });
-
-  refreshInboxButton.addEventListener("click", async () => {
-    try { await loadCreatorRequests(); }
-    catch (error) { showError(authStatus, error, "Could not load booking requests."); }
+    if (showingSavedOnly) renderCatalog();
   });
 }
+
+for (const button of categoryButtons) {
+  button.addEventListener("click", () => {
+    activeCategory = button.dataset.category;
+    showingSavedOnly = false;
+    for (const categoryButton of categoryButtons) {
+      categoryButton.setAttribute("aria-pressed", String(categoryButton === button));
+    }
+    for (const navButton of document.querySelectorAll("[data-nav]")) {
+      navButton.removeAttribute("aria-current");
+    }
+    document.querySelector('[data-nav="home"]').setAttribute("aria-current", "page");
+    renderCatalog();
+  });
+}
+
+document.querySelectorAll("[data-play]").forEach((button) => {
+  button.addEventListener("click", () => {
+    playerTitle.textContent = button.dataset.play;
+    playerDialog.showModal();
+  });
+});
+
+document.querySelector("#close-player").addEventListener("click", () => playerDialog.close());
+document.querySelector("#close-info").addEventListener("click", () => infoDialog.close());
+
+searchButton.addEventListener("click", () => {
+  const isOpening = searchPanel.hidden;
+  searchPanel.hidden = !isOpening;
+  searchButton.setAttribute("aria-expanded", String(isOpening));
+  if (isOpening) searchInput.focus();
+  else {
+    searchInput.value = "";
+    renderCatalog();
+  }
+});
+
+searchInput.addEventListener("input", () => {
+  showingSavedOnly = false;
+  renderCatalog();
+});
+
+document.querySelector("#menu-button").addEventListener("click", () => {
+  document.querySelector("#categories").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+
+document.querySelector("#help-button").addEventListener("click", () => infoDialog.showModal());
+document.querySelector("#updates-button").addEventListener("click", () => infoDialog.showModal());
+
+document.querySelectorAll("[data-nav]").forEach((button) => {
+  button.addEventListener("click", () => {
+    for (const navButton of document.querySelectorAll("[data-nav]")) {
+      navButton.removeAttribute("aria-current");
+    }
+    button.setAttribute("aria-current", "page");
+
+    if (button.dataset.nav === "list") {
+      showingSavedOnly = true;
+      activeCategory = "all";
+      for (const categoryButton of categoryButtons) {
+        categoryButton.setAttribute("aria-pressed", String(categoryButton.dataset.category === "all"));
+      }
+      renderCatalog();
+    } else if (button.dataset.nav === "home") {
+      showingSavedOnly = false;
+      activeCategory = "all";
+      searchInput.value = "";
+      for (const categoryButton of categoryButtons) {
+        categoryButton.setAttribute("aria-pressed", String(categoryButton.dataset.category === "all"));
+      }
+      renderCatalog();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else if (button.dataset.nav === "browse") {
+      document.querySelector("#categories").scrollIntoView({ behavior: "smooth", block: "start" });
+    } else {
+      infoDialog.showModal();
+    }
+  });
+});
+
+renderCatalog();
