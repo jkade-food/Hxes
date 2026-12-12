@@ -4,8 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#08090c">
-    <meta name="description" content="Discover original stories in the GSLabX streaming catalog prototype.">
-    <title>GSLabX | Stories for your next watch</title>
+    <meta name="description" content="Create and organize original anime-show ideas with GSLabX.">
+    <title>GSLabX | Anime project studio</title>
     <link rel="icon" href="data:,">
     <style>
       :root {
@@ -17,20 +17,21 @@
       }
       * { box-sizing: border-box; }
       body { margin: 0; min-height: 100vh; background: #08090c; }
-      button, input { font: inherit; }
+      button, input, select, textarea { font: inherit; }
       button { cursor: pointer; }
-      button:focus-visible, input:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+      button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
       .topbar {
-        height: 72px;
+        height: 70px;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 18px;
-        padding: 0 max(22px, calc((100vw - 1180px) / 2));
-        border-bottom: 1px solid #1c1d21;
-        background: rgb(8 9 12 / 94%);
+        gap: 16px;
+        padding: 0 max(20px, calc((100vw - 1120px) / 2));
+        border-bottom: 1px solid #1d1e22;
+        background: #090a0d;
       }
-      .brand-wrap, .top-actions { display: flex; align-items: center; gap: 17px; }
+      .brand-wrap, .top-actions { display: flex; align-items: center; gap: 14px; }
+      .brand { color: #fff; font-size: 1.25rem; font-weight: 900; letter-spacing: .13em; text-decoration: none; }
       .icon-button {
         width: 38px;
         height: 38px;
@@ -39,156 +40,122 @@
         border: 0;
         border-radius: 50%;
         background: transparent;
-        color: #e7e5ea;
+        color: #e8e7eb;
       }
       .icon-button:hover { background: #202126; }
-      .icon-button svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; }
-      .brand { color: #fff; font-size: 1.35rem; font-weight: 900; letter-spacing: .12em; text-decoration: none; }
-      .top-actions { gap: 10px; }
-      .notification { position: relative; }
-      .notification::after {
-        content: "";
-        position: absolute;
-        top: 5px;
-        right: 6px;
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-        background: #f04e58;
-      }
+      .icon-button svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+      .top-actions { gap: 8px; }
       .search-panel {
         position: absolute;
         z-index: 4;
-        top: 72px;
+        top: 70px;
         left: 0;
         right: 0;
-        padding: 14px max(22px, calc((100vw - 1180px) / 2));
-        border-bottom: 1px solid #24252a;
+        padding: 13px max(20px, calc((100vw - 1120px) / 2));
+        border-bottom: 1px solid #292a30;
         background: #101116;
       }
       .search-panel[hidden] { display: none; }
-      .search-panel input {
+      .search-panel input, .field input, .field select, .field textarea {
         width: 100%;
-        border: 1px solid #42434a;
-        border-radius: 10px;
-        background: #18191f;
+        border: 1px solid #3b3c44;
+        border-radius: 9px;
+        background: #15161b;
         color: #f7f6f8;
-        padding: 13px 15px;
+        padding: 12px 13px;
       }
-      main { width: min(1180px, calc(100% - 44px)); margin: 0 auto; padding: 20px 0 110px; }
-      .categories {
-        display: flex;
-        gap: 10px;
-        overflow-x: auto;
-        scrollbar-width: none;
-        padding: 3px 0 17px;
+      main { width: min(1120px, calc(100% - 40px)); margin: 0 auto; padding: 35px 0 105px; }
+      .page-heading { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 21px; }
+      h1 { margin: 0; font-size: clamp(1.7rem, 4vw, 2.2rem); letter-spacing: -.04em; }
+      .subheading { margin: 6px 0 0; color: #93919b; font-size: .85rem; }
+      .heading-actions { display: flex; align-items: center; gap: 11px; }
+      .project-filter {
+        border: 1px solid transparent;
+        background: transparent;
+        color: #d3d1d8;
+        border-radius: 8px;
+        padding: 8px 26px 8px 9px;
+        font-size: .92rem;
       }
-      .categories::-webkit-scrollbar { display: none; }
-      .category {
-        flex: 0 0 auto;
-        border: 1px solid #303137;
+      .new-button {
+        border: 0;
         border-radius: 999px;
-        background: #111216;
-        color: #c5c3c9;
-        padding: 10px 19px;
-        transition: background .15s, color .15s, border-color .15s;
+        background: #fff;
+        color: #0b0c0f;
+        padding: 11px 18px;
+        font-weight: 750;
+        white-space: nowrap;
       }
-      .category:hover { border-color: #77777e; }
-      .category[aria-pressed="true"] { border-color: #fff; background: #fff; color: #111216; }
-      .hero {
-        min-height: 610px;
+      .new-button:hover { background: #e4e1e9; }
+      .notice {
+        margin: 0 0 20px;
+        border: 1px solid #454036;
+        border-radius: 10px;
+        background: #1c1a16;
+        color: #d6cfbf;
+        padding: 11px 13px;
+        font-size: .8rem;
+        line-height: 1.5;
+      }
+      .notice strong { color: #f0dfb8; }
+      .project-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+      .project-card { min-width: 0; }
+      .project-card[hidden] { display: none; }
+      .project-cover {
+        width: 100%;
+        aspect-ratio: .74;
         position: relative;
         overflow: hidden;
-        isolation: isolate;
         display: flex;
         align-items: end;
-        border: 1px solid #292a31;
-        border-radius: 25px;
-        background: #181b2b;
+        border: 1px solid #303138;
+        border-radius: 14px;
+        background: linear-gradient(155deg, #253b46, #758c83 51%, #d2a17a);
+        color: #fff;
+        padding: 15px;
+        text-align: left;
+        isolation: isolate;
       }
-      .hero[hidden] { display: none; }
-      .hero-art { position: absolute; z-index: -2; inset: 0; }
-      .hero-art svg { width: 100%; height: 100%; display: block; }
-      .hero::after {
+      .project-cover::before, .project-cover::after {
         content: "";
         position: absolute;
         z-index: -1;
-        inset: 0;
-        background: linear-gradient(0deg, #08090c 0%, rgb(8 9 12 / 84%) 16%, rgb(8 9 12 / 12%) 68%, rgb(8 9 12 / 3%) 100%);
+        pointer-events: none;
       }
-      .hero-copy { width: min(760px, 100%); padding: 28px clamp(22px, 5vw, 58px) 40px; }
-      .eyebrow {
-        display: inline-flex;
-        margin: 0 0 13px;
-        border: 1px solid rgb(255 255 255 / 27%);
-        border-radius: 999px;
-        background: rgb(12 13 18 / 67%);
-        color: #f5f2fb;
-        padding: 6px 11px;
-        font-size: .68rem;
-        font-weight: 800;
-        letter-spacing: .11em;
-        text-transform: uppercase;
+      .project-cover::before {
+        width: 78%;
+        aspect-ratio: 1;
+        top: -18%;
+        right: -24%;
+        border-radius: 50%;
+        background: rgb(255 227 177 / 70%);
+        filter: blur(1px);
       }
-      h1 { max-width: 740px; margin: 0; font-size: clamp(2.5rem, 7vw, 5.3rem); line-height: .96; letter-spacing: -.06em; text-wrap: balance; }
-      .story-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 17px 0 10px; color: #dedce3; font-size: .85rem; }
-      .creator-dot { width: 25px; height: 25px; display: inline-grid; place-items: center; border-radius: 50%; background: #508a7f; font-size: .72rem; font-weight: 750; }
-      .meta-muted { color: #c0bec6; }
-      .description { max-width: 590px; margin: 0; color: #e3e1e8; font-size: 1rem; line-height: 1.58; }
-      .hero-actions { display: flex; align-items: center; gap: 11px; margin-top: 21px; }
-      .play-button, .save-button, .card-button {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 10px;
-        border: 0;
-        border-radius: 999px;
-        font-weight: 750;
-        transition: transform .15s, background .15s;
+      .project-cover::after {
+        inset: 24% -12% -12%;
+        background: linear-gradient(160deg, transparent 10%, rgb(12 17 24 / 25%) 11% 22%, transparent 23%),
+          linear-gradient(0deg, rgb(6 8 12 / 86%), transparent 83%);
+        clip-path: polygon(0 60%, 18% 44%, 34% 58%, 55% 28%, 72% 54%, 100% 34%, 100% 100%, 0 100%);
       }
-      .play-button:hover, .save-button:hover, .card-button:hover { transform: translateY(-1px); }
-      .play-button { min-width: 230px; background: #fff; color: #08090c; padding: 14px 25px; font-size: 1rem; }
-      .save-button { min-width: 50px; min-height: 50px; border: 1px solid rgb(255 255 255 / 23%); background: rgb(9 10 14 / 76%); color: #fff; padding: 12px 16px; }
-      .save-button[aria-pressed="true"] { background: #b6a1ff; color: #15111e; }
-      .play-icon { width: 0; height: 0; border-top: 6px solid transparent; border-bottom: 6px solid transparent; border-left: 9px solid currentColor; }
-      .episodes { margin: 14px 0 0; color: #bcbac3; font-size: .78rem; }
-      .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 15px; margin: 34px 0 14px; }
-      .section-heading h2 { margin: 0; font-size: 1.25rem; letter-spacing: -.025em; }
-      .section-heading p { margin: 5px 0 0; color: #96949e; font-size: .8rem; }
-      .show-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 15px; }
-      .show-card { min-width: 0; }
-      .show-card[hidden] { display: none; }
-      .poster {
-        min-height: 250px;
-        position: relative;
-        overflow: hidden;
-        display: flex;
-        align-items: end;
-        border: 1px solid rgb(255 255 255 / 9%);
-        border-radius: 13px;
-        background: linear-gradient(155deg, #284251, #5c7382 43%, #d29d77);
-        padding: 17px;
-        isolation: isolate;
-      }
-      .poster::before, .poster::after { content: ""; position: absolute; z-index: -1; border-radius: 50%; }
-      .poster::before { width: 190px; height: 190px; top: -50px; right: -40px; background: rgb(255 232 182 / 64%); filter: blur(1px); }
-      .poster::after { width: 260px; height: 150px; bottom: -80px; left: -45px; background: rgb(13 20 34 / 72%); filter: blur(1px); }
-      .poster.violet { background: linear-gradient(155deg, #30294e, #8b588a 55%, #efad8a); }
-      .poster.moss { background: linear-gradient(155deg, #183d3a, #658778 53%, #d6bd8b); }
-      .poster.red { background: linear-gradient(155deg, #492b36, #ab5d58 55%, #e8ba86); }
-      .poster.blue { background: linear-gradient(155deg, #182d4e, #527da1 53%, #b4a1cb); }
-      .poster.gold { background: linear-gradient(155deg, #54402b, #b07d47 53%, #ebc88e); }
-      .poster.teal { background: linear-gradient(155deg, #1d414d, #4a8f8b 53%, #c5d0ac); }
-      .poster-label { position: absolute; top: 12px; left: 12px; border-radius: 5px; background: rgb(9 10 14 / 73%); color: #fff; padding: 5px 8px; font-size: .62rem; font-weight: 800; letter-spacing: .09em; }
-      .poster-title { max-width: 210px; color: #fff; font-size: clamp(1.35rem, 2.5vw, 2rem); font-weight: 900; line-height: .95; letter-spacing: -.04em; text-shadow: 0 2px 15px rgb(0 0 0 / 55%); }
-      .poster-index { position: absolute; right: 14px; bottom: 10px; color: rgb(255 255 255 / 72%); font-size: 3.2rem; font-weight: 900; opacity: .63; }
-      .show-info { display: flex; justify-content: space-between; align-items: start; gap: 8px; padding: 11px 1px 0; }
-      .show-info h3 { margin: 0; font-size: .92rem; line-height: 1.35; }
-      .show-info p { margin: 5px 0 0; color: #93919b; font-size: .76rem; }
-      .card-button { flex: 0 0 auto; width: 36px; height: 36px; border: 1px solid #3b3c43; background: #15161b; color: #fff; font-size: 1.15rem; }
-      .card-button[aria-pressed="true"] { border-color: #b6a1ff; color: #c7b8ff; }
-      .empty-state { margin: 16px 0; border: 1px dashed #3b3c43; border-radius: 12px; color: #a7a5ae; padding: 20px; }
+      .project-cover:hover { filter: brightness(1.12); }
+      .cover-violet { background: linear-gradient(155deg, #332b52, #9a5d86 56%, #f0b185); }
+      .cover-moss { background: linear-gradient(155deg, #1d403b, #658778 53%, #d6bd8b); }
+      .cover-red { background: linear-gradient(155deg, #492b36, #ab5d58 55%, #e8ba86); }
+      .cover-blue { background: linear-gradient(155deg, #182d4e, #527da1 53%, #b4a1cb); }
+      .cover-gold { background: linear-gradient(155deg, #54402b, #b07d47 53%, #ebc88e); }
+      .cover-teal { background: linear-gradient(155deg, #1d414d, #4a8f8b 53%, #c5d0ac); }
+      .cover-tag { position: absolute; top: 11px; left: 11px; border-radius: 5px; background: rgb(9 10 14 / 76%); padding: 5px 8px; font-size: .61rem; font-weight: 800; letter-spacing: .08em; }
+      .cover-title { max-width: 100%; color: #fff; font-size: clamp(1.1rem, 2vw, 1.55rem); font-weight: 900; line-height: .96; letter-spacing: -.035em; text-shadow: 0 2px 12px rgb(0 0 0 / 68%); white-space: pre-line; }
+      .project-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0 0; color: #a09ea7; font-size: .78rem; }
+      .private-label { display: inline-flex; align-items: center; gap: 6px; }
+      .lock-icon { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.7; }
+      .more-button { width: 32px; height: 28px; border: 0; border-radius: 6px; color: #b7b5be; background: transparent; font-size: 1.25rem; }
+      .more-button:hover { background: #25262c; color: white; }
+      .project-name { margin: 8px 0 0; color: #f1eff4; font-size: .88rem; font-weight: 650; line-height: 1.35; }
+      .project-detail { color: #85838d; margin: 4px 0 0; font-size: .74rem; }
+      .empty-state { border: 1px dashed #3b3c44; border-radius: 12px; color: #aaa8b1; padding: 20px; line-height: 1.5; }
       .empty-state[hidden] { display: none; }
+      .status { min-height: 1.35em; margin: 12px 0 0; color: #d1c2f0; font-size: .82rem; line-height: 1.5; }
       .bottom-nav {
         position: fixed;
         z-index: 3;
@@ -197,43 +164,58 @@
         bottom: 0;
         display: flex;
         justify-content: center;
-        gap: clamp(28px, 12vw, 150px);
-        padding: 12px 18px max(12px, env(safe-area-inset-bottom));
+        gap: clamp(35px, 15vw, 165px);
+        padding: 11px 18px max(11px, env(safe-area-inset-bottom));
         border-top: 1px solid #202126;
-        background: rgb(8 9 12 / 94%);
-        backdrop-filter: blur(16px);
+        background: rgb(8 9 12 / 96%);
+        backdrop-filter: blur(15px);
       }
-      .nav-button { min-width: 48px; display: grid; justify-items: center; gap: 3px; border: 0; background: none; color: #85838d; font-size: .64rem; }
-      .nav-button[aria-current="page"] { color: #fff; }
+      .nav-button { min-width: 44px; display: grid; justify-items: center; gap: 3px; border: 0; background: transparent; color: #85838d; font-size: .63rem; }
+      .nav-button:hover, .nav-button[aria-current="page"] { color: #fff; }
       .nav-button svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; }
-      .player-dialog { width: min(780px, calc(100% - 28px)); border: 1px solid #383941; border-radius: 16px; background: #111216; color: #f7f6f8; padding: 18px; }
-      .player-dialog::backdrop { background: rgb(0 0 0 / 82%); }
-      .player-head { display: flex; align-items: start; justify-content: space-between; gap: 14px; }
-      .player-head h2 { margin: 0; font-size: 1.2rem; }
-      .player-head p { margin: 5px 0 0; color: #9997a1; font-size: .8rem; }
-      .player-screen { aspect-ratio: 16 / 9; display: grid; place-items: center; margin: 16px 0 0; border-radius: 10px; background: radial-gradient(ellipse at 50% 45%, #272a35, #0b0c10 70%); color: #c4c1cc; text-align: center; padding: 22px; }
-      .player-screen strong { display: block; margin-bottom: 7px; color: #fff; }
-      .player-note { color: #92909a; font-size: .78rem; line-height: 1.5; }
+      dialog {
+        width: min(500px, calc(100% - 28px));
+        max-height: 88vh;
+        overflow-y: auto;
+        border: 1px solid #3e3f47;
+        border-radius: 15px;
+        background: #111216;
+        color: #f7f6f8;
+        padding: 21px;
+      }
+      dialog::backdrop { background: rgb(0 0 0 / 78%); }
+      .dialog-head { display: flex; align-items: start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+      .dialog-head h2 { margin: 0; font-size: 1.25rem; }
+      .dialog-head p { margin: 5px 0 0; color: #96949e; font-size: .8rem; }
+      .field { display: grid; gap: 7px; margin: 13px 0; color: #d6d4dc; font-size: .82rem; font-weight: 650; }
+      .field textarea { min-height: 95px; resize: vertical; }
+      .field select { color-scheme: dark; }
+      .dialog-actions { display: flex; justify-content: end; gap: 9px; margin-top: 17px; }
+      .secondary-button, .primary-button {
+        border-radius: 8px;
+        padding: 10px 14px;
+        font-size: .84rem;
+        font-weight: 750;
+      }
+      .secondary-button { border: 1px solid #393a42; background: #1a1b20; color: #e7e5ea; }
+      .primary-button { border: 1px solid #fff; background: #fff; color: #101116; }
+      .detail-panel { border: 1px solid #303138; border-radius: 10px; background: #17181d; padding: 13px; color: #bcbac4; font-size: .86rem; line-height: 1.55; }
+      .detail-panel strong { color: #fff; }
       .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
-      @media (max-width: 820px) { .show-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hero { min-height: 570px; } }
-      @media (max-width: 520px) {
-        .topbar { height: 62px; padding: 0 14px; }
-        .brand-wrap, .top-actions { gap: 7px; }
-        .brand { font-size: 1.08rem; }
+      @media (max-width: 850px) { .project-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; } }
+      @media (max-width: 620px) {
+        .topbar { height: 62px; padding: 0 12px; }
+        .brand-wrap, .top-actions { gap: 6px; }
+        .brand { font-size: 1.05rem; }
         .icon-button { width: 35px; height: 35px; }
-        .search-panel { top: 62px; padding: 12px 14px; }
-        main { width: calc(100% - 26px); padding-top: 13px; }
-        .categories { gap: 8px; padding-bottom: 13px; }
-        .category { padding: 9px 15px; font-size: .86rem; }
-        .hero { min-height: min(650px, 76vh); border-radius: 21px; }
-        .hero-copy { padding: 20px 19px 25px; }
-        .description { font-size: .91rem; }
-        .play-button { flex: 1; min-width: 0; }
-        .show-grid { gap: 12px 10px; }
-        .poster { min-height: 205px; padding: 12px; }
-        .poster-title { font-size: 1.3rem; }
-        .show-info h3 { font-size: .83rem; }
-        .card-button { width: 32px; height: 32px; }
+        .search-panel { top: 62px; padding: 12px; }
+        main { width: calc(100% - 28px); padding: 25px 0 100px; }
+        .page-heading { align-items: start; }
+        .heading-actions { align-items: end; flex-direction: column-reverse; gap: 7px; }
+        .new-button { padding: 9px 14px; }
+        .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
+        .project-cover { border-radius: 12px; padding: 12px; }
+        .cover-title { font-size: 1.08rem; }
       }
       @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
     </style>
@@ -241,149 +223,128 @@
   <body>
     <header class="topbar">
       <div class="brand-wrap">
-        <button class="icon-button" id="menu-button" type="button" aria-label="Show categories">
+        <button class="icon-button" id="menu-button" type="button" aria-label="Go to projects">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
         </button>
-        <a class="brand" href="#" aria-label="GSLabX home">GSLABX</a>
+        <a class="brand" href="#" aria-label="GSLabX projects">GSLABX</a>
       </div>
       <div class="top-actions">
-        <button class="icon-button" id="search-button" type="button" aria-label="Search stories" aria-expanded="false">
+        <button class="icon-button" id="search-button" type="button" aria-label="Search projects" aria-expanded="false">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 4.3 4.3"/></svg>
         </button>
-        <button class="icon-button notification" id="updates-button" type="button" aria-label="Updates">
+        <button class="icon-button" id="updates-button" type="button" aria-label="Updates">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
         </button>
-        <button class="icon-button" id="help-button" type="button" aria-label="About this demo">
+        <button class="icon-button" id="help-button" type="button" aria-label="Help">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.2 1.8c-1.1 1-1.8 1.3-1.8 3M12 17.5v.1"/></svg>
         </button>
       </div>
     </header>
 
     <form class="search-panel" id="search-panel" role="search" hidden>
-      <label class="sr-only" for="search-input">Search stories</label>
-      <input id="search-input" type="search" placeholder="Search stories, genres, and creators">
+      <label class="sr-only" for="search-input">Search projects</label>
+      <input id="search-input" type="search" placeholder="Search your projects">
     </form>
 
-    <main>
-      <nav class="categories" id="categories" aria-label="Story categories">
-        <button class="category" type="button" data-category="all" aria-pressed="true">For You</button>
-        <button class="category" type="button" data-category="adventure" aria-pressed="false">Adventure</button>
-        <button class="category" type="button" data-category="fantasy" aria-pressed="false">Fantasy</button>
-        <button class="category" type="button" data-category="mystery" aria-pressed="false">Mystery</button>
-        <button class="category" type="button" data-category="historical" aria-pressed="false">Historical</button>
-        <button class="category" type="button" data-category="drama" aria-pressed="false">Drama</button>
-      </nav>
-
-      <section class="hero" id="featured" data-category="fantasy" aria-labelledby="featured-title">
-        <div class="hero-art" aria-hidden="true">
-          <svg viewBox="0 0 1200 850" preserveAspectRatio="xMidYMid slice" role="presentation">
-            <defs>
-              <linearGradient id="sky" x1="0" y1="0" x2="0.9" y2="1">
-                <stop offset="0" stop-color="#16283c"/>
-                <stop offset=".48" stop-color="#50657b"/>
-                <stop offset="1" stop-color="#d39673"/>
-              </linearGradient>
-              <linearGradient id="train" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#273642"/>
-                <stop offset="1" stop-color="#0e151d"/>
-              </linearGradient>
-            </defs>
-            <rect width="1200" height="850" fill="url(#sky)"/>
-            <circle cx="885" cy="215" r="112" fill="#f3d09a" opacity=".8"/>
-            <path d="M0 470 195 330l170 112 177-190 225 220 130-156 303 175v359H0Z" fill="#394554" opacity=".78"/>
-            <path d="M0 550 205 435l170 92 197-160 200 181 174-124 254 108v318H0Z" fill="#202c39" opacity=".9"/>
-            <path d="M0 672 205 600l183 64 176-111 166 91 199-93 271 99v200H0Z" fill="#121a24"/>
-            <g fill="#e8c99a" opacity=".72">
-              <circle cx="105" cy="104" r="3"/><circle cx="260" cy="175" r="2"/><circle cx="430" cy="88" r="3"/>
-              <circle cx="565" cy="195" r="2"/><circle cx="710" cy="102" r="2"/><circle cx="1050" cy="89" r="3"/>
-              <circle cx="1105" cy="270" r="2"/><circle cx="355" cy="260" r="2"/><circle cx="930" cy="338" r="2"/>
-            </g>
-            <path d="M0 754h1200" stroke="#d8aa7a" stroke-width="4" opacity=".65"/>
-            <path d="M260 850 530 755h360l260 95Z" fill="url(#train)"/>
-            <path d="M620 755v-150q0-30 30-30h250q34 0 34 32v148Z" fill="#253541"/>
-            <path d="M680 606h94v82h-94zm120 0h92v82h-92z" fill="#e5c595" opacity=".82"/>
-            <path d="M656 719h304" stroke="#f1d8ae" stroke-width="9" opacity=".82"/>
-            <path d="M717 777h32m138 0h32" stroke="#f1cf94" stroke-width="15" stroke-linecap="round"/>
-          </svg>
+    <main id="projects-page">
+      <section class="page-heading" aria-labelledby="page-title">
+        <div>
+          <label class="sr-only" for="project-filter">Filter projects</label>
+          <select class="project-filter" id="project-filter" aria-label="Project filter">
+            <option value="all">All Projects</option>
+            <option value="private">Private</option>
+            <option value="draft">Drafts</option>
+          </select>
+          <h1 class="sr-only" id="page-title">Your anime projects</h1>
+          <p class="subheading" id="project-count">Your stories, all in one place</p>
         </div>
-        <div class="hero-copy">
-          <p class="eyebrow">Original story · New episodes</p>
-          <h1 id="featured-title">The Last Train to Solaris</h1>
-          <div class="story-meta"><span class="creator-dot" aria-hidden="true">R</span><span>Rowan Vale</span><span aria-hidden="true">·</span><span class="meta-muted">12 episodes</span><span aria-hidden="true">·</span><span class="meta-muted">Fantasy adventure</span></div>
-          <p class="description">A night-shift mapmaker boards a train that appears once each year—and discovers every stop is a place erased from the world's maps.</p>
-          <div class="hero-actions">
-            <button class="play-button" type="button" data-play="The Last Train to Solaris"><span class="play-icon" aria-hidden="true"></span>Play preview</button>
-            <button class="save-button" type="button" data-watch="solaris" aria-label="Add The Last Train to Solaris to My List" aria-pressed="false">＋</button>
-          </div>
-          <p class="episodes">Season 1 · Episode 1 · Preview only</p>
+        <div class="heading-actions">
+          <span class="subheading">Private by default</span>
+          <button class="new-button" id="new-project-button" type="button">＋ New</button>
         </div>
       </section>
 
-      <section aria-labelledby="catalog-title">
-        <div class="section-heading">
-          <div><h2 id="catalog-title">Stories picked for you</h2><p id="catalog-caption">Original fictional titles · browse by category</p></div>
-        </div>
-        <div class="show-grid" id="show-grid">
-          <article class="show-card" data-id="glass-harbor" data-category="mystery" data-title="Glass Harbor">
-            <button class="poster" type="button" data-play="Glass Harbor" aria-label="Play preview: Glass Harbor"><span class="poster-label">MYSTERY</span><span class="poster-title">GLASS<br>HARBOR</span><span class="poster-index" aria-hidden="true">01</span></button>
-            <div class="show-info"><div><h3>Glass Harbor</h3><p>8 episodes · Mystery</p></div><button class="card-button" type="button" data-watch="glass-harbor" aria-label="Add Glass Harbor to My List" aria-pressed="false">＋</button></div>
-          </article>
-          <article class="show-card" data-id="paper-moon" data-category="adventure" data-title="The Paper Moon Club">
-            <button class="poster violet" type="button" data-play="The Paper Moon Club" aria-label="Play preview: The Paper Moon Club"><span class="poster-label">ADVENTURE</span><span class="poster-title">THE PAPER<br>MOON CLUB</span><span class="poster-index" aria-hidden="true">02</span></button>
-            <div class="show-info"><div><h3>The Paper Moon Club</h3><p>10 episodes · Adventure</p></div><button class="card-button" type="button" data-watch="paper-moon" aria-label="Add The Paper Moon Club to My List" aria-pressed="false">＋</button></div>
-          </article>
-          <article class="show-card" data-id="blue-hour" data-category="historical" data-title="The Blue Hour Archive">
-            <button class="poster blue" type="button" data-play="The Blue Hour Archive" aria-label="Play preview: The Blue Hour Archive"><span class="poster-label">HISTORICAL</span><span class="poster-title">THE BLUE<br>HOUR ARCHIVE</span><span class="poster-index" aria-hidden="true">03</span></button>
-            <div class="show-info"><div><h3>The Blue Hour Archive</h3><p>6 episodes · Historical</p></div><button class="card-button" type="button" data-watch="blue-hour" aria-label="Add The Blue Hour Archive to My List" aria-pressed="false">＋</button></div>
-          </article>
-          <article class="show-card" data-id="quiet-things" data-category="drama" data-title="A Map of Quiet Things">
-            <button class="poster moss" type="button" data-play="A Map of Quiet Things" aria-label="Play preview: A Map of Quiet Things"><span class="poster-label">DRAMA</span><span class="poster-title">A MAP OF<br>QUIET THINGS</span><span class="poster-index" aria-hidden="true">04</span></button>
-            <div class="show-info"><div><h3>A Map of Quiet Things</h3><p>9 episodes · Drama</p></div><button class="card-button" type="button" data-watch="quiet-things" aria-label="Add A Map of Quiet Things to My List" aria-pressed="false">＋</button></div>
-          </article>
-          <article class="show-card" data-id="elsewhere" data-category="fantasy" data-title="Signal from Elsewhere">
-            <button class="poster red" type="button" data-play="Signal from Elsewhere" aria-label="Play preview: Signal from Elsewhere"><span class="poster-label">FANTASY</span><span class="poster-title">SIGNAL FROM<br>ELSEWHERE</span><span class="poster-index" aria-hidden="true">05</span></button>
-            <div class="show-info"><div><h3>Signal from Elsewhere</h3><p>7 episodes · Fantasy</p></div><button class="card-button" type="button" data-watch="elsewhere" aria-label="Add Signal from Elsewhere to My List" aria-pressed="false">＋</button></div>
-          </article>
-          <article class="show-card" data-id="summer-static" data-category="adventure" data-title="Summer Static">
-            <button class="poster gold" type="button" data-play="Summer Static" aria-label="Play preview: Summer Static"><span class="poster-label">ADVENTURE</span><span class="poster-title">SUMMER<br>STATIC</span><span class="poster-index" aria-hidden="true">06</span></button>
-            <div class="show-info"><div><h3>Summer Static</h3><p>5 episodes · Adventure</p></div><button class="card-button" type="button" data-watch="summer-static" aria-label="Add Summer Static to My List" aria-pressed="false">＋</button></div>
-          </article>
-          <article class="show-card" data-id="night-market" data-category="mystery" data-title="The Night Market">
-            <button class="poster teal" type="button" data-play="The Night Market" aria-label="Play preview: The Night Market"><span class="poster-label">MYSTERY</span><span class="poster-title">THE NIGHT<br>MARKET</span><span class="poster-index" aria-hidden="true">07</span></button>
-            <div class="show-info"><div><h3>The Night Market</h3><p>11 episodes · Mystery</p></div><button class="card-button" type="button" data-watch="night-market" aria-label="Add The Night Market to My List" aria-pressed="false">＋</button></div>
-          </article>
-          <article class="show-card" data-id="copper-sky" data-category="historical" data-title="Under a Copper Sky">
-            <button class="poster violet" type="button" data-play="Under a Copper Sky" aria-label="Play preview: Under a Copper Sky"><span class="poster-label">HISTORICAL</span><span class="poster-title">UNDER A<br>COPPER SKY</span><span class="poster-index" aria-hidden="true">08</span></button>
-            <div class="show-info"><div><h3>Under a Copper Sky</h3><p>4 episodes · Historical</p></div><button class="card-button" type="button" data-watch="copper-sky" aria-label="Add Under a Copper Sky to My List" aria-pressed="false">＋</button></div>
-          </article>
-        </div>
-        <p class="empty-state" id="empty-state" hidden>No stories match. Try another category or search.</p>
-      </section>
-      <p class="player-note">GSLabX is an original catalog prototype. The artwork is CSS/SVG made for this demo; no video episodes are connected.</p>
+      <aside class="notice"><strong>Prototype:</strong> you can create private project drafts in this browser. AI story and anime generation is not connected yet, so no images, episodes, or videos are generated.</aside>
+
+      <section class="project-grid" id="project-grid" aria-label="Anime projects"></section>
+      <p class="empty-state" id="empty-state" hidden>No projects match. Try a different filter or create a new project.</p>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
     </main>
 
     <nav class="bottom-nav" aria-label="Main navigation">
-      <button class="nav-button" type="button" data-nav="home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></svg><span>Home</span></button>
-      <button class="nav-button" type="button" data-nav="list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM9 8h6M9 12h6M9 16h4"/></svg><span>My List</span></button>
-      <button class="nav-button" type="button" data-nav="browse"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span>Browse</span></button>
-      <button class="nav-button" type="button" data-nav="profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Profile</span></button>
+      <button class="nav-button" type="button" data-nav="projects" aria-current="page">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></svg><span>Projects</span>
+      </button>
+      <button class="nav-button" type="button" data-nav="watch">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="m10 8 5 4-5 4z"/></svg><span>Watch</span>
+      </button>
+      <button class="nav-button" type="button" data-nav="create" aria-label="Create a new project">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Create</span>
+      </button>
+      <button class="nav-button" type="button" data-nav="profile">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Profile</span>
+      </button>
     </nav>
 
-    <dialog class="player-dialog" id="player-dialog" aria-labelledby="player-title">
-      <div class="player-head">
-        <div><h2 id="player-title">Story preview</h2><p>Original GSLabX story</p></div>
-        <button class="icon-button" id="close-player" type="button" aria-label="Close preview">×</button>
+    <dialog id="new-project-dialog" aria-labelledby="new-project-title">
+      <div class="dialog-head">
+        <div><h2 id="new-project-title">Start a new show</h2><p>Create a private anime project draft.</p></div>
+        <button class="icon-button" type="button" data-close-dialog="new-project-dialog" aria-label="Close">×</button>
       </div>
-      <div class="player-screen"><div><strong>Video preview unavailable</strong>This prototype has no licensed episodes or video stream connected.</div></div>
-      <p class="player-note">Add your own original or properly licensed video before enabling playback.</p>
+      <form id="new-project-form">
+        <label class="field">Project title
+          <input name="title" maxlength="60" placeholder="Give your show a name" required>
+        </label>
+        <label class="field">Genre
+          <select name="genre" required>
+            <option value="Fantasy">Fantasy</option>
+            <option value="Adventure">Adventure</option>
+            <option value="Mystery">Mystery</option>
+            <option value="Science fiction">Science fiction</option>
+            <option value="Drama">Drama</option>
+          </select>
+        </label>
+        <label class="field">Story idea
+          <textarea name="premise" maxlength="500" placeholder="Describe the original story you want to tell..." required></textarea>
+        </label>
+        <label class="field">Visual mood
+          <select name="style" required>
+            <option value="Dreamlike watercolor">Dreamlike watercolor</option>
+            <option value="Bold cel animation">Bold cel animation</option>
+            <option value="Soft pastel">Soft pastel</option>
+            <option value="Cinematic fantasy">Cinematic fantasy</option>
+          </select>
+        </label>
+        <div class="dialog-actions">
+          <button class="secondary-button" type="button" data-close-dialog="new-project-dialog">Cancel</button>
+          <button class="primary-button" type="submit">Create private draft</button>
+        </div>
+      </form>
     </dialog>
 
-    <dialog class="player-dialog" id="info-dialog" aria-labelledby="info-title">
-      <div class="player-head">
-        <div><h2 id="info-title">About GSLabX</h2><p>Original stories, built for discovery.</p></div>
-        <button class="icon-button" id="close-info" type="button" aria-label="Close about dialog">×</button>
+    <dialog id="project-dialog" aria-labelledby="project-dialog-title">
+      <div class="dialog-head">
+        <div><h2 id="project-dialog-title">Project</h2><p id="project-dialog-meta"></p></div>
+        <button class="icon-button" type="button" data-close-dialog="project-dialog" aria-label="Close">×</button>
       </div>
-      <p class="player-note">This is a static catalog prototype with original fictional titles. Search, categories, and My List work in this browser. Playback and subscriptions are not connected.</p>
+      <div class="detail-panel">
+        <p><strong>Story idea</strong><br><span id="project-dialog-premise"></span></p>
+        <p><strong>Visual mood</strong><br><span id="project-dialog-style"></span></p>
+        <p><strong>Visibility</strong><br>Private to this browser demo</p>
+      </div>
+      <p class="status" id="generation-status" role="status" aria-live="polite">AI generation is not connected; this is a project draft only.</p>
+      <div class="dialog-actions">
+        <button class="secondary-button" type="button" data-close-dialog="project-dialog">Close</button>
+        <button class="primary-button" id="generate-button" type="button">Generate with AI</button>
+      </div>
+    </dialog>
+
+    <dialog id="info-dialog" aria-labelledby="info-title">
+      <div class="dialog-head">
+        <div><h2 id="info-title">About this prototype</h2><p>Original anime-show project dashboard.</p></div>
+        <button class="icon-button" type="button" data-close-dialog="info-dialog" aria-label="Close">×</button>
+      </div>
+      <p class="detail-panel">This demo is not connected to an AI model, image generator, episode renderer, or video player. Projects are private drafts held in this browser session and are cleared on refresh.</p>
     </dialog>
 
     <script src="./app.js" defer></script>

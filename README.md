@@ -1,22 +1,20 @@
-# GSLabX streaming catalog prototype
+# GSLabX anime project studio prototype
 
-A static, mobile-friendly catalog mockup with original fictional titles and CSS/SVG cover art. It was inspired by the general layout of the reference screenshot, without using Trimz branding, artwork, characters, or story text.
+A mobile-friendly project dashboard for creating and organizing original anime-show ideas. The layout is inspired by the screenshot supplied by the user, but uses GSLabX branding, original sample titles, and CSS-generated cover art.
 
 ## What works
 
-- Filter the sample catalog by category.
-- Search original sample titles.
-- Add and remove stories from a browser-only My List.
-- Open a playback preview dialog.
+- Browse fictional example projects and filter/search the project list.
+- Open project details.
+- Create a private draft with a title, premise, genre, and visual mood.
+- See a clear notice that AI generation is not connected.
 
-Playback is a placeholder: there are no video files, licensed episodes, subscriptions, accounts, or payments connected. The My List is stored in memory and resets when the page reloads.
+Projects and new drafts exist only in page memory and are cleared when the page reloads. The **Generate with AI** action explains that a model and secure backend are not connected; it does not pretend to generate content.
 
-## Run locally
+## Run it
 
-Open `index.html` in a browser or serve the repository with any static web server. No build step or external runtime dependency is needed.
+Open `index.html` in a browser or use any static web server. The page has no external runtime dependencies or build step.
 
-The `supabase/schema.sql` file is retained from the previous account/booking prototype and is not used by this catalog page.
+## Before real AI generation
 
-## Before launch
-
-Use only original or properly licensed stories, artwork, and video. A production streaming service needs a backend, secure video delivery, content rights, user accounts, moderation, privacy controls, and payment/subscription processing. This prototype does not provide any of those services.
+Connect a licensed model through a secure server-side API; do not put model credentials in browser code. Add user accounts, project persistence, prompt and output safety checks, moderation, content ownership rules, and storage/delivery for generated assets before launch. The `supabase/schema.sql` file is retained from an older prototype and is not used by this page.
