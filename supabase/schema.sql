@@ -93,6 +93,7 @@ with check (
     where creator.id = bookings.creator_id
       and creator.is_listed = true
       and creator.age_verified_at is not null
+      and creator.owner_id <> (select auth.uid())
   )
 );
 
@@ -112,7 +113,7 @@ begin
 end;
 $$;
 
- drop trigger if exists on_auth_user_created_profile on auth.users;
+drop trigger if exists on_auth_user_created_profile on auth.users;
 create trigger on_auth_user_created_profile
 after insert on auth.users
 for each row execute function public.create_profile_for_new_user();
